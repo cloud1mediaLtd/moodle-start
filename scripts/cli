@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/_common.sh"
+require_runtime
+
+if [ "$#" -eq 0 ]; then
+    "${MOODLE_COMPOSE}" exec webserver bash
+else
+    "${MOODLE_COMPOSE}" exec -T webserver php "$@"
+fi

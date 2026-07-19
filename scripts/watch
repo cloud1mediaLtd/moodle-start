@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/_common.sh"
+require_runtime
+
+docker volume create "${COMPOSE_PROJECT_NAME}_node_modules" >/dev/null
+docker run --rm -it \
+    --volume "${MOODLE_DOCKER_WWWROOT}:/workspace:cached" \
+    --volume "${COMPOSE_PROJECT_NAME}_node_modules:/workspace/node_modules" \
+    --workdir /workspace \
+    node:22-bookworm \
+    bash -lc 'npm install && npx grunt watch'

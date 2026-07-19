@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/_common.sh"
+require_runtime
+"${MOODLE_COMPOSE}" exec -T webserver php admin/cli/purge_caches.php

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/_common.sh"
+require_runtime
+
+docker run --rm \
+    --volume "${MOODLE_PROJECT_ROOT}:/project:ro" \
+    --entrypoint bash \
+    moodlehq/moodle-php-apache:8.3 \
+    -lc "find /project/plugins /project/themes -type f -name '*.php' -print0 | while IFS= read -r -d '' file; do php -l \"\$file\"; done"
+
+"${MOODLE_COMPOSE}" exec -T webserver php admin/cli/check_database_schema.php

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/_common.sh"
+require_runtime
+
+cp "${MOODLE_PROJECT_ROOT}/docker/config.php" "${MOODLE_DOCKER_WWWROOT}/config.php"
+ln -sfn ../../docker/local.yml "${MOODLE_DOCKER_ROOT}/local.yml"
+"${MOODLE_COMPOSE}" up -d
+"${MOODLE_DOCKER_ROOT}/bin/moodle-docker-wait-for-db"
+
+installed="$("${MOODLE_COMPOSE}" exec -T db psql -U moodle -d moodle -tAc \
+    "SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'm_config'" | \
+    awk '$0 == "1" { found = 1 } END { if (found) print 1 }')"
+
+if [ "${installed}" != "1" ]; then
+    echo "Installing Moodle database..."
+    "${MOODLE_COMPOSE}" exec -T webserver php admin/cli/install_database.php \
+        --agree-license \
+        --fullname="${MOODLE_SITE_NAME}" \
+        --shortname="${MOODLE_SITE_SHORT_NAME}" \
+        --adminuser="${MOODLE_ADMIN_USER}" \
+        --adminpass="${MOODLE_ADMIN_PASSWORD}" \
+        --adminemail="${MOODLE_ADMIN_EMAIL}"
+fi
+
+"${MOODLE_COMPOSE}" exec -T webserver php admin/cli/upgrade.php --non-interactive
+"${MOODLE_COMPOSE}" exec -T webserver php admin/cli/purge_caches.php
+
+echo "Moodle is running at http://localhost:${MOODLE_DOCKER_WEB_PORT}"
+echo "Mailpit is at http://localhost:${MOODLE_DOCKER_WEB_PORT}/_/mail/"

@@ -1,0 +1,13 @@
+.DS_Store
+
+# Local secrets and generated state.
+.env
+.cache/
+
+# Reproducible upstream dependencies.
+core/
+vendor/
+
+# Local course exports are deliberately not versioned by default.
+course-backups/*.mbz
+!course-backups/.gitkeep

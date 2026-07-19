@@ -1,0 +1,19 @@
+services:
+  exttests:
+    profiles: [test]
+
+  selenium:
+    profiles: [test]
+
+  webserver:
+    volumes:
+      - moodledata:/var/www/moodledata
+
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  moodledata:
+  pgdata:

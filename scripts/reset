@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/_common.sh"
+require_runtime
+
+if [ "${1:-}" != "--yes" ]; then
+    echo "This deletes the local Moodle database and uploaded files."
+    echo "Run ./scripts/reset --yes to continue."
+    exit 1
+fi
+
+"${MOODLE_COMPOSE}" down --volumes
+"${MOODLE_PROJECT_ROOT}/scripts/start"
