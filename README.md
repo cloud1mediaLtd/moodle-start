@@ -350,3 +350,9 @@ scripts automatically check the standard macOS Docker Desktop CLI location.
 If the database reports that tables already exist, do not run Moodle's installer
 manually. Use `./scripts/start`; it detects an installed database and only runs
 required upgrades.
+
+## Licence
+
+GPL-3.0-or-later, matching Moodle. See [LICENSE](LICENSE). This applies to the
+tooling and any owned plugins or themes in this repository; Moodle core under
+`core/` carries its own upstream licence and is not committed here.
